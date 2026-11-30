@@ -2,12 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Admin · Invoice Agent</title>
   <meta name="description" content="Admin sign-in for resetting demo data and managing run history.">
-  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Invoice Agent: admin">
+  <meta property="og:description" content="Admin sign-in for resetting demo data and managing run history.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="noindex">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/common.js" defer></script>
   <script src="/static/admin.js" defer></script>
@@ -16,14 +22,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28">Invoice Agent <small>AP automation</small></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent <small>Accounts payable</small></a>
       <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav id="site-nav" class="nav" aria-label="Main">
-        <a href="/">New Run</a>
+        <a href="/">New run</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/data">POs &amp; Vendors</a>
+        <a href="/data">Purchase orders</a>
         <a href="/admin">Admin</a>
       </nav>
     </div>
@@ -33,12 +39,12 @@
     <section class="page-head">
       <div>
         <h1>Admin</h1>
-        <p>Admin actions change shared data, so they need a sign-in. Running invoices and viewing results stays open to everyone.</p>
+        <p>Actions here change shared data, so they need a sign-in. Processing invoices and viewing results stay open to everyone.</p>
       </div>
     </section>
 
     <section class="card narrow" id="login-card" aria-labelledby="login-title" hidden>
-      <div class="card-head"><h2 id="login-title">Sign In</h2></div>
+      <div class="card-head"><h2 id="login-title">Sign in</h2></div>
       <form class="card-body stack" id="login-form" novalidate>
         <input type="text" name="username" value="admin" autocomplete="username" hidden>
         <div class="field">
@@ -46,19 +52,19 @@
           <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" aria-describedby="login-error">
           <p class="field-error" id="login-error" role="alert" hidden></p>
         </div>
-        <button class="btn btn-primary" type="submit" id="login-btn">Sign In</button>
+        <button class="btn btn-primary" type="submit" id="login-btn">Sign in</button>
       </form>
     </section>
 
     <section class="card narrow" id="admin-card" aria-labelledby="admin-title" hidden>
       <div class="card-head">
-        <h2 id="admin-title">Demo Controls</h2>
-        <button class="btn btn-ghost" type="button" id="logout-btn">Sign Out</button>
+        <h2 id="admin-title">Demo data</h2>
+        <button class="btn btn-ghost btn-sm" type="button" id="logout-btn">Sign out</button>
       </div>
       <div class="card-body stack">
-        <p>Reset the demo before a walkthrough: PO balances go back to full and the payment ledger is emptied, so the split-PO and duplicate scenarios behave as designed.</p>
-        <label class="checkbox"><input type="checkbox" id="clear-runs"> Also clear the run history on the dashboard</label>
-        <button class="btn btn-danger" type="button" id="reset-btn">Reset Demo Data</button>
+        <p class="muted">Reset before a walkthrough: purchase order balances go back to full and the payment ledger is emptied, so the split-PO and duplicate cases behave as designed.</p>
+        <label class="checkbox"><input type="checkbox" id="clear-runs"> Also clear the run history</label>
+        <div><button class="btn btn-danger" type="button" id="reset-btn">Reset demo data</button></div>
       </div>
     </section>
 
@@ -68,7 +74,7 @@
         <p id="confirm-text" class="muted"></p>
         <div class="dialog-actions">
           <button class="btn" value="cancel" type="submit">Cancel</button>
-          <button class="btn btn-danger" value="confirm" type="submit">Reset Data</button>
+          <button class="btn btn-danger" value="confirm" type="submit">Reset data</button>
         </div>
       </form>
     </dialog>
@@ -76,7 +82,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span id="footer-by">Invoice Agent · AI reads, rules decide.</span>
+      <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
       <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
     </div>
   </footer>

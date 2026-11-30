@@ -78,7 +78,7 @@ const IA = (() => {
     const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : ""));
     return Number.isNaN(d.getTime()) ? iso : dayFmt.format(d);
   };
-  const ms = (v) => (v === null || v === undefined ? "—" : v < 1000 ? `${v} ms` : `${(v / 1000).toFixed(1)} s`);
+  const ms = (v) => (v === null || v === undefined ? "—" : v < 1 ? "<1 ms" : v < 1000 ? `${v} ms` : `${(v / 1000).toFixed(1)} s`);
   const DECISION_LABEL = { APPROVE: "Approved", HOLD: "On hold", REJECT: "Rejected" };
   function decisionPill(decision, status) {
     if (status === "running") return el("span", { class: "pill pill-running" }, el("span", { class: "spinner", "aria-hidden": "true" }), "Running…");

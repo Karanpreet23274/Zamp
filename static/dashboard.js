@@ -84,7 +84,7 @@
         el("td", { class: "expand-cell" }, toggle),
         el("td", { "data-label": "Vendor" },
           el("a", { class: "row-link", href: `/runs/${r.id}`, text: r.vendor_name || r.filename }),
-          el("div", { class: "muted small", text: when(r.created_at) })),
+          el("div", { class: "cell-sub", text: when(r.created_at) })),
         el("td", { "data-label": "Invoice", class: "mono", text: r.invoice_number || "—" }),
         el("td", { "data-label": "PO", class: "mono", text: r.po_number || "—" }),
         el("td", { "data-label": "Amount", class: "r num", text: inr(r.total) }),
@@ -166,7 +166,7 @@
       ),
       el("div", { class: "run-detail-side" },
         facts,
-        el("a", { class: "btn", href: `/runs/${r.id}` }, "Replay All 8 Stages →"),
+        el("a", { class: "btn", href: `/runs/${r.id}` }, "Replay all 8 checks"),
       ),
     );
   }

@@ -33,13 +33,13 @@
       bar.firstChild.style.width = `${pct}%`;
       return el("tr", {},
         el("td", { "data-label": "PO", class: "mono", text: p.po_number }),
-        el("td", { "data-label": "Vendor" }, p.vendor_name || p.vendor_id, el("div", { class: "muted small", text: p.description })),
+        el("td", { "data-label": "Vendor" }, p.vendor_name || p.vendor_id, el("div", { class: "cell-sub", text: p.description })),
         el("td", { "data-label": "Lines" }, el("ul", { class: "small", "aria-label": "PO lines" },
           p.lines.map((l) => el("li", { text: `${Number(l.quantity)} × ${l.description} @ ${inr(l.unit_price)}` })))),
         el("td", { "data-label": "Net value", class: "r num", text: inr(p.net_amount) }),
         el("td", { "data-label": "Billed", class: "r num", text: inr(p.billed_amount) }),
         el("td", { "data-label": "Remaining", class: "r num", text: inr(p.remaining) }),
-        el("td", { "data-label": "Used" }, bar, el("div", { class: "muted small num", text: `${pct}%` })),
+        el("td", { "data-label": "Used" }, bar, el("div", { class: "cell-sub num", text: `${pct}% billed` })),
       );
     });
     $("po-body").replaceChildren(el("div", { class: "table-wrap" }, el("table", { class: "runs-table" },

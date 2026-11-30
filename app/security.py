@@ -56,7 +56,9 @@ def client_ip(request: Request) -> str:
 limiter = Limiter(key_func=client_ip, default_limits=[settings.rate_limit_default])
 
 # ------------------------------------------------------------------ security headers
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+# Fonts (Geist) come from Google Fonts: its stylesheet host and its font-file host are the only outside origins.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; "
+       "font-src 'self' https://fonts.gstatic.com; "
        "connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 

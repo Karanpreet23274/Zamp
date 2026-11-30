@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dashboard · Invoice Agent</title>
-  <meta name="description" content="History of every invoice processed: decisions, amounts, matched purchase orders and the reason behind each outcome.">
+  <meta name="description" content="Every invoice processed, with its decision, amount, matched purchase order and the reason behind each outcome.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Invoice Agent: run history">
-  <meta property="og:description" content="Approved, held and rejected invoices with the reason for each decision.">
+  <meta property="og:description" content="Every invoice processed, with its decision, amount, matched purchase order and the reason behind each outcome.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/common.js" defer></script>
   <script src="/static/dashboard.js" defer></script>
@@ -17,14 +21,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28">Invoice Agent <small>AP automation</small></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent <small>Accounts payable</small></a>
       <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav id="site-nav" class="nav" aria-label="Main">
-        <a href="/">New Run</a>
+        <a href="/">New run</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/data">POs &amp; Vendors</a>
+        <a href="/data">Purchase orders</a>
         <a href="/admin">Admin</a>
       </nav>
     </div>
@@ -33,18 +37,18 @@
   <main id="main" class="container">
     <section class="page-head">
       <div>
-        <h1>Run Dashboard</h1>
-        <p>Every invoice processed, with its decision and why it was made. Click a run to replay its stages.</p>
+        <h1>Dashboard</h1>
+        <p>Every invoice processed and why it was decided that way. Open a row for the full reasoning.</p>
       </div>
-      <a class="btn btn-primary" href="/">Start a New Run</a>
+      <a class="btn btn-primary" href="/">Process an invoice</a>
     </section>
 
     <section class="kpis" aria-label="Summary">
-      <div class="card kpi"><div class="label">Total runs</div><div class="value" id="k-total">–</div></div>
-      <div class="card kpi ok"><div class="label">Approved</div><div class="value" id="k-approved">–</div></div>
-      <div class="card kpi warn"><div class="label">On hold</div><div class="value" id="k-held">–</div></div>
-      <div class="card kpi bad"><div class="label">Rejected</div><div class="value" id="k-rejected">–</div></div>
-      <div class="card kpi"><div class="label">Value approved</div><div class="value" id="k-value">–</div></div>
+      <div class="kpi"><div class="label">Invoices processed</div><div class="value" id="k-total">–</div></div>
+      <div class="kpi ok"><div class="label">Approved</div><div class="value" id="k-approved">–</div></div>
+      <div class="kpi warn"><div class="label">On hold</div><div class="value" id="k-held">–</div></div>
+      <div class="kpi bad"><div class="label">Rejected</div><div class="value" id="k-rejected">–</div></div>
+      <div class="kpi"><div class="label">Value approved</div><div class="value" id="k-value">–</div></div>
     </section>
 
     <section class="card" aria-labelledby="runs-title">
@@ -58,6 +62,7 @@
             <button class="chip" type="button" data-filter="REJECT" aria-pressed="false">Rejected</button>
           </div>
           <form class="search" id="search-form" role="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3"/></svg>
             <label class="visually-hidden" for="q">Search runs</label>
             <input id="q" name="q" type="search" placeholder="Vendor, invoice or PO…" autocomplete="off" spellcheck="false" maxlength="80">
           </form>
@@ -71,7 +76,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span id="footer-by">Invoice Agent · AI reads, rules decide.</span>
+      <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
       <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
     </div>
   </footer>

@@ -37,7 +37,7 @@
     setLoginError("");
     const btn = $("login-btn");
     btn.disabled = true;
-    btn.textContent = "Signing In…";
+    btn.textContent = "Signing in…";
     try {
       const res = await api("/api/auth/login", { method: "POST", json: { password } });
       $("password").value = "";
@@ -48,7 +48,7 @@
       $("password").focus();
     } finally {
       btn.disabled = false;
-      btn.textContent = "Sign In";
+      btn.textContent = "Sign in";
     }
   }
 

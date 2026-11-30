@@ -7,6 +7,7 @@
   const STATUS_ICON = { passed: "check", warning: "alert", failed: "x", skipped: "skip", pending: "dot" };
   const STATUS_LABEL = { passed: "Passed", warning: "Needs review", failed: "Failed", skipped: "Skipped", running: "Running" };
   const DECISION_TEXT = { APPROVE: "Approved", HOLD: "On hold for review", REJECT: "Rejected" };
+  const EXPECT_WORD = { APPROVE: "Approve", HOLD: "Hold", REJECT: "Reject" };
   let maxMb = 10;
   let busy = false;
   let currentSource = null;
@@ -20,8 +21,10 @@
       if (c.max_upload_mb) { maxMb = c.max_upload_mb; $("max-mb").textContent = String(maxMb); }
       const b = $("extractor-badge");
       if (c.extractor) {
-        const names = { claude: "Extraction: Claude", gemini: "Extraction: Gemini", mock: "Offline mock extractor (sample files only)" };
-        b.textContent = names[c.extractor] || "Extraction: AI";
+        const names = { claude: "Read by Claude", gemini: "Read by Gemini", mock: "Offline mock reader (demo files only)" };
+        const parts = [el("span", {}, el("span", { class: "dot", "aria-hidden": "true" }), names[c.extractor] || "Read by AI")];
+        if (c.tolerance) parts.push(el("span", { text: `Tolerance ${c.tolerance.replace(", whichever is lower", "")}` }));
+        b.replaceChildren(...parts);
         b.hidden = false;
       }
     });
@@ -44,9 +47,10 @@
       }
       list.replaceChildren(...samples.map((s, i) => el("li", {},
         el("button", { class: "sample-btn", type: "button", "data-sample": s.id, onclick: () => runSample(s) },
-          el("span", { class: "t", text: `${i + 1}. ${s.title}` }),
-          el("span", { class: `pill pill-${s.expected}`, title: "Expected outcome", text: `Expect ${IA.DECISION_LABEL[s.expected] || s.expected}` }),
-          el("span", { class: "s", text: s.scenario }),
+          el("span", { class: "n", "aria-hidden": "true", text: String(i + 1).padStart(2, "0") }),
+          el("span", { class: "t", text: s.title }),
+          el("span", { class: `exp tag tag-${s.expected}`, title: "Expected result", text: EXPECT_WORD[s.expected] || s.expected }),
+          el("span", { class: "s", text: s.scenario.replace(/^Edge: /, "") }),
         ))));
     } catch (e) {
       list.replaceChildren(el("li", { class: "alert alert-error", text: `Couldn't load demo invoices. ${e.message}` }));
@@ -160,10 +164,10 @@
 
   function renderMeta(run) {
     const parts = [
-      el("span", { class: "mono", translate: "no", text: run.filename }), " · ",
+      el("span", { class: "mono", translate: "no", text: run.filename }),
       el("span", { text: when(run.created_at) }),
     ];
-    if (run.extractor) parts.push(" ", el("span", { class: "badge", text: run.extractor === "mock" ? "mock extractor" : run.extractor }));
+    if (run.extractor) parts.push(el("span", { class: "badge", text: run.extractor === "mock" ? "mock reader" : run.extractor }));
     $("run-meta").replaceChildren(...parts);
   }
 
@@ -172,7 +176,7 @@
     tl.replaceChildren(...stages.map((s, i) => el("li", { class: "step", id: `step-${s.stage}`, dataset: { status: "pending" } },
       el("div", { class: "step-icon" }, icon("dot")),
       el("div", { class: "step-main" },
-        el("div", { class: "step-title" }, el("span", { text: `${i + 1}. ${s.title}` }), el("span", { class: "time" })),
+        el("div", { class: "step-title" }, el("span", { text: s.title }), el("span", { class: "time" })),
         el("div", { class: "step-msg", text: "Waiting…" }),
       ))));
     tl.hidden = false;
@@ -226,7 +230,7 @@
     li.querySelector(".step-msg").textContent = ev.message;
     li.querySelector("details")?.remove();
     const body = ev.status === "running" ? null : renderDetail(ev.stage, ev.detail || {});
-    if (body) li.querySelector(".step-main").append(el("details", {}, el("summary", { text: "Show details" }), el("div", { class: "detail-box" }, body)));
+    if (body) li.querySelector(".step-main").append(el("details", {}, el("summary", { text: "Details" }), el("div", { class: "detail-box" }, body)));
   }
 
   async function finish(run) {
@@ -236,12 +240,12 @@
     document.title = `${IA.DECISION_LABEL[run.decision] || "Run"}: ${run.vendor_name || run.filename} · Invoice Agent`;
     const actions = $("run-actions");
     const children = [
-      el("a", { class: "btn", href: "/dashboard", text: "View All Runs" }),
-      el("a", { class: "btn btn-primary", href: "/", text: "Start Another Run" }),
+      el("a", { class: "btn", href: "/dashboard", text: "View all runs" }),
+      el("a", { class: "btn btn-primary", href: "/", text: "Process another invoice" }),
     ];
     try {
       const me = await api("/api/auth/me");
-      if (me.admin) children.unshift(el("button", { class: "btn btn-danger", type: "button", onclick: () => deleteRun(run.id, me.csrf) }, icon("trash"), "Delete Run"));
+      if (me.admin) children.unshift(el("button", { class: "btn btn-danger", type: "button", onclick: () => deleteRun(run.id, me.csrf) }, icon("trash"), "Delete run"));
     } catch { /* not admin */ }
     actions.replaceChildren(...children);
     actions.hidden = false;
@@ -264,8 +268,8 @@
     $("decision").replaceChildren(el("div", { class: "decision", dataset: { decision: run.decision } },
       el("div", { class: "decision-top" },
         el("span", { class: "decision-label", text: DECISION_TEXT[run.decision] || run.decision }),
-        run.total ? el("span", { class: "num", text: `· ${inr(run.total)}` }) : null,
-        run.duration_ms ? el("span", { class: "muted small", text: `in ${ms(run.duration_ms)}` }) : null,
+        run.total ? el("span", { class: "num", text: inr(run.total) }) : null,
+        run.duration_ms ? el("span", { class: "muted", text: `decided in ${ms(run.duration_ms)}` }) : null,
       ),
       el("p", { class: "decision-headline", text: run.headline }),
       run.next_action ? el("p", { class: "decision-next" }, el("strong", { text: "Next step: " }), run.next_action) : null,
@@ -292,7 +296,7 @@
   function findingsList(findings) {
     if (!findings || !findings.length) return null;
     return el("ul", { class: "reasons" }, findings.map((f) => el("li", {},
-      el("span", { class: `pill pill-${f.severity === "reject" ? "failed" : f.severity === "hold" ? "warning" : "neutral"}`, text: f.severity }),
+      el("span", { class: `pill pill-${f.severity === "reject" ? "failed" : f.severity === "hold" ? "warning" : "neutral"}`, text: { reject: "Reject", hold: "Hold", info: "Note" }[f.severity] || f.severity }),
       el("span", {}, el("code", { text: f.rule }), f.message))));
   }
 

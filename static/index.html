@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New Run · Invoice Agent</title>
-  <meta name="description" content="Upload a vendor invoice and watch it go from PDF to a reasoned approve, hold or reject decision, with every step visible.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>New run · Invoice Agent</title>
+  <meta name="description" content="Upload a vendor invoice and follow it from PDF to an approve, hold or reject decision, with every check shown.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Invoice Agent: invoice PDF to AP decision">
-  <meta property="og:description" content="AI reads the invoice, auditable rules decide. Live run view and run history dashboard.">
+  <meta property="og:description" content="Upload a vendor invoice and follow it from PDF to an approve, hold or reject decision, with every check shown.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/common.js" defer></script>
   <script src="/static/run.js" defer></script>
@@ -18,14 +21,14 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28">Invoice Agent <small>AP automation</small></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent <small>Accounts payable</small></a>
       <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav id="site-nav" class="nav" aria-label="Main">
-        <a href="/">New Run</a>
+        <a href="/">New run</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/data">POs &amp; Vendors</a>
+        <a href="/data">Purchase orders</a>
         <a href="/admin">Admin</a>
       </nav>
     </div>
@@ -34,46 +37,46 @@
   <main id="main" class="container">
     <section class="page-head">
       <div>
-        <h1>Invoice in, decision out</h1>
-        <p>AI reads the invoice. Fixed, auditable rules check it against the vendor master, purchase orders and payment history, then approve, hold or reject it, with the reason for each step.</p>
+        <h1>Process an invoice</h1>
+        <p>The AI reads the document. Fixed rules check it against the vendor master, open purchase orders and payment history, then approve, hold or reject it.</p>
       </div>
-      <span class="badge" id="extractor-badge" hidden></span>
+      <div class="page-meta" id="extractor-badge" hidden></div>
     </section>
 
     <div class="grid-run">
       <section class="card sticky-col" aria-labelledby="start-title">
-        <div class="card-head"><h2 id="start-title">Start a Run</h2></div>
+        <div class="card-head"><h2 id="start-title">New run</h2></div>
         <div class="card-body">
           <label class="dropzone" id="dropzone">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <span class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
             <strong>Upload an invoice</strong>
-            <span class="muted small">Drag &amp; drop or click · PDF, PNG or JPG · up to <span id="max-mb">10</span>&nbsp;MB</span>
+            <span class="dz-hint">Drop a file or browse · PDF, PNG or JPG up to <span id="max-mb">10</span>&nbsp;MB</span>
             <input id="file-input" name="invoice" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
           </label>
           <p class="field-error" id="upload-error" role="alert" hidden></p>
 
-          <div class="divider">or try a demo invoice</div>
+          <div class="section-label"><h3>Demo invoices</h3><span>Expected result</span></div>
           <ul class="sample-list" id="samples" aria-label="Demo invoices">
             <li><div class="skeleton"></div></li>
             <li><div class="skeleton"></div></li>
             <li><div class="skeleton"></div></li>
           </ul>
-          <p class="muted small" id="demo-hint">Run them top to bottom: the split-PO and duplicate cases depend on earlier invoices being posted.</p>
+          <p class="hint" id="demo-hint">Run them in order. The split-PO and duplicate cases depend on the invoices before them being posted.</p>
         </div>
       </section>
 
       <section class="card" aria-labelledby="live-title">
         <div class="card-head">
-          <h2 id="live-title">Live Run</h2>
-          <div id="run-meta" class="muted small"></div>
+          <h2 id="live-title">Run</h2>
+          <div id="run-meta" class="run-meta"></div>
         </div>
         <div class="card-body">
           <div id="run-error" class="alert alert-error" role="alert" hidden></div>
           <div id="decision" aria-live="polite"></div>
           <div id="run-empty" class="empty">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
-            <h3>No run yet</h3>
-            <p>Upload an invoice or pick a demo invoice. Each of the 8 stages will appear here as it runs.</p>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
+            <h3>No run selected</h3>
+            <p>Upload an invoice or pick a demo invoice. Each of the eight checks appears here as it runs.</p>
           </div>
           <ol class="timeline" id="timeline" aria-live="polite" hidden></ol>
           <div id="run-actions" class="dialog-actions" hidden></div>
@@ -84,7 +87,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span id="footer-by">Invoice Agent · AI reads, rules decide.</span>
+      <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
       <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
     </div>
   </footer>

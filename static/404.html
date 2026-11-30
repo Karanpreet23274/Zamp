@@ -2,12 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page Not Found · Invoice Agent</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found · Invoice Agent</title>
   <meta name="description" content="The page you were looking for doesn't exist.">
-  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Invoice Agent: page not found">
+  <meta property="og:description" content="The page you were looking for doesn't exist.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="noindex">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/common.js" defer></script>
 </head>
@@ -15,30 +21,32 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28">Invoice Agent <small>AP automation</small></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent <small>Accounts payable</small></a>
       <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav id="site-nav" class="nav" aria-label="Main">
-        <a href="/">New Run</a>
+        <a href="/">New run</a>
         <a href="/dashboard">Dashboard</a>
-        <a href="/data">POs &amp; Vendors</a>
+        <a href="/data">Purchase orders</a>
         <a href="/admin">Admin</a>
       </nav>
     </div>
   </header>
+
   <main id="main" class="container notfound">
-    <div class="code" aria-hidden="true">404</div>
-    <h1>Page not found</h1>
-    <p>This page doesn't exist, or the run was deleted. Check the link or go back to a known page.</p>
+    <p class="code">Error 404</p>
+    <h1>This page doesn't exist</h1>
+    <p>The link may be mistyped, or the run was deleted. Check the address or go back to a page you know.</p>
     <div class="dialog-actions" id="nf-actions">
-      <a class="btn" href="/dashboard">Open Dashboard</a>
-      <a class="btn btn-primary" href="/">Start a New Run</a>
+      <a class="btn" href="/dashboard">Open dashboard</a>
+      <a class="btn btn-primary" href="/">Process an invoice</a>
     </div>
   </main>
+
   <footer class="site-footer">
     <div class="container">
-      <span id="footer-by">Invoice Agent · AI reads, rules decide.</span>
+      <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
       <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
     </div>
   </footer>
