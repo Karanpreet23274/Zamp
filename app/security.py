@@ -20,7 +20,40 @@ from .config import get_settings
 settings = get_settings()
 
 # ------------------------------------------------------------------ rate limiting
-limiter = Limiter(key_func=get_remote_address, default_limits=[settings.rate_limit_default])
+def _valid_ip(value: str | None) -> str | None:
+    import ipaddress
+
+    if not value:
+        return None
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return None
+
+
+def client_ip(request: Request) -> str:
+    """Client IP for rate limiting that a caller cannot forge.
+
+    X-Forwarded-For's left-most entry is whatever the client sent, so trusting it lets anyone dodge
+    the limits by inventing a new IP per request. Instead:
+      1. the CDN's own header (Cloudflare's CF-Connecting-IP on Render), which the edge overwrites;
+      2. else the right-most X-Forwarded-For entry, appended by the nearest proxy, not the client;
+      3. else the socket peer.
+    """
+    trusted = settings.trusted_client_ip_header
+    if trusted:
+        ip = _valid_ip(request.headers.get(trusted))
+        if ip:
+            return ip
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        ip = _valid_ip(xff.split(",")[-1])
+        if ip:
+            return ip
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=client_ip, default_limits=[settings.rate_limit_default])
 
 # ------------------------------------------------------------------ security headers
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "

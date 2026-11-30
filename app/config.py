@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     rate_limit_runs: str = "10/minute"
     rate_limit_login: str = "5/minute"
     rate_limit_default: str = "120/minute"
+    # Header set by the CDN in front of the app (Render is behind Cloudflare). Empty = don't trust any.
+    trusted_client_ip_header: str = "cf-connecting-ip"
 
     # Business rules
     amount_tolerance_pct: Decimal = Decimal("2.0")   # +/- 2% ...

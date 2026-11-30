@@ -123,3 +123,37 @@ def test_no_inline_scripts_or_styles_in_html():
     for page in (ROOT / "static").glob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert "<script>" not in text and " style=" not in text and "onclick=" not in text, page.name
+
+
+async def test_login_rate_limit_cannot_be_bypassed_with_forged_forwarded_for(client):
+    # Reproduce production: uvicorn runs with --proxy-headers --forwarded-allow-ips='*', which sets the
+    # socket client to the (client-controlled) left-most X-Forwarded-For entry.
+    import httpx
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    from app.main import app
+
+    proxied = ProxyHeadersMiddleware(app, trusted_hosts="*")
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=proxied), base_url="http://testserver") as c:
+        codes = []
+        for i in range(7):  # attacker invents a new left-most IP each time; the CDN header stays real
+            headers = {"X-Forwarded-For": f"203.0.113.{i}, 198.51.100.7", "CF-Connecting-IP": "198.51.100.7"}
+            r = await c.post("/api/auth/login", json={"password": "nope"}, headers=headers)
+            codes.append(r.status_code)
+    assert codes[:5] == [401] * 5 and codes[-1] == 429
+
+
+def test_client_ip_prefers_cdn_header_then_rightmost_forwarded_for():
+    from starlette.requests import Request
+
+    from app.security import client_ip
+
+    def req(headers):
+        scope = {"type": "http", "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+                 "client": ("10.0.0.9", 1234), "method": "GET", "path": "/"}
+        return Request(scope)
+
+    assert client_ip(req({"CF-Connecting-IP": "198.51.100.7", "X-Forwarded-For": "1.2.3.4"})) == "198.51.100.7"
+    assert client_ip(req({"X-Forwarded-For": "1.2.3.4, 198.51.100.8"})) == "198.51.100.8"  # right-most
+    assert client_ip(req({"CF-Connecting-IP": "not-an-ip"})) == "10.0.0.9"                  # invalid ignored
+    assert client_ip(req({})) == "10.0.0.9"
