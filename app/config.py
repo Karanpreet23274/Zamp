@@ -41,7 +41,9 @@ class Settings(BaseSettings):
     claude_model: str = "claude-opus-5-5"
     extraction_effort: Literal["low", "medium", "high"] = "low"
     gemini_api_key: SecretStr | None = None   # free tier key from aistudio.google.com
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_models: str = "gemini-3.5-flash,gemini-3.1-flash-lite"  # tried in order if the primary fails
+    gemini_timeout_s: int = 30
     gemini_thinking_level: Literal["LOW", "MEDIUM", "HIGH"] = "LOW"  # LOW keeps extraction ~3 s; accuracy verified on samples
 
     # Auth / sessions

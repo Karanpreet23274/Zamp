@@ -109,26 +109,35 @@ class GeminiExtractor:
         from google.genai import types
 
         s = get_settings()
-        self.model = s.gemini_model
+        # Primary model first, then fallbacks. Each Gemini model has its own free-tier quota and its own
+        # load, so switching model beats waiting when one is overloaded, rate-limited or slow.
+        chain = [s.gemini_model, *[m.strip() for m in s.gemini_fallback_models.split(",") if m.strip()]]
+        self.models = list(dict.fromkeys(chain))
+        self.model = self.models[0]
         self.thinking_level = s.gemini_thinking_level
-        # 90 s per request (milliseconds) so a stuck call fails cleanly instead of hanging the run.
+        # Short per-request timeout: a healthy call takes ~1-5 s, so a slow one is better abandoned
+        # for the next model than waited on.
         self.client = genai.Client(api_key=s.gemini_api_key.get_secret_value(),
-                                   http_options=types.HttpOptions(timeout=90_000))
+                                   http_options=types.HttpOptions(timeout=s.gemini_timeout_s * 1000))
 
-    async def extract(self, data: bytes, media_type: str, sha256: str) -> tuple[InvoiceExtraction, dict]:
-        from google.genai import errors, types
+    def _config(self, with_thinking: bool):
+        from google.genai import types
 
-        config = types.GenerateContentConfig(
+        return types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
             response_mime_type="application/json",
             response_schema=InvoiceExtraction,
             temperature=0,
-            thinking_config=types.ThinkingConfig(thinking_level=self.thinking_level),
+            thinking_config=types.ThinkingConfig(thinking_level=self.thinking_level) if with_thinking else None,
         )
+
+    async def extract(self, data: bytes, media_type: str, sha256: str) -> tuple[InvoiceExtraction, dict]:
+        from google.genai import errors, types
+
         contents = [types.Part.from_bytes(data=data, mime_type=media_type),
                     "Extract the invoice fields from this document."]
         try:
-            response = await self._generate_with_retry(contents, config)
+            response, model_used, attempts = await self._generate_with_fallback(contents)
         except errors.ClientError as e:
             if getattr(e, "code", None) == 429:
                 raise ExtractionError("The free AI quota is used up for this minute. Wait a minute and run it again.") from e
@@ -151,31 +160,62 @@ class GeminiExtractor:
             except ValueError as e:
                 raise ExtractionError("The AI model did not return a complete extraction. Try again.") from e
         usage = getattr(response, "usage_metadata", None)
-        meta = {"model": self.model,
+        meta = {"model": model_used,
                 "input_tokens": getattr(usage, "prompt_token_count", None),
                 "output_tokens": getattr(usage, "candidates_token_count", None),
-                "attempts": self._last_attempts}
+                "attempts": attempts}
         return parsed, meta
 
-    # Transient failures (provider overloaded / free-tier per-minute limit) are retried with backoff.
-    RETRY_DELAYS_S = (2, 5, 10)
-    _last_attempts = 1
+    ROUNDS = 2              # passes over the whole model chain
+    PAUSE_BETWEEN_ROUNDS_S = 4
 
-    async def _generate_with_retry(self, contents, config):
+    @staticmethod
+    def _is_skippable(e: Exception) -> bool:
+        """Errors where trying another model makes sense (overload, quota, timeout, model retired)."""
+        from google.genai import errors
+
+        if isinstance(e, errors.ServerError):
+            return True
+        if isinstance(e, errors.ClientError):
+            return getattr(e, "code", None) in (404, 429)
+        name = type(e).__name__.lower()
+        return "timeout" in name or "timed out" in str(e).lower()
+
+    async def _generate_with_fallback(self, contents):
         import asyncio
+        import logging
 
         from google.genai import errors
 
-        for attempt, delay in enumerate((*self.RETRY_DELAYS_S, None), start=1):
-            try:
-                response = await self.client.aio.models.generate_content(model=self.model, contents=contents, config=config)
-                self._last_attempts = attempt
-                return response
-            except (errors.ServerError, errors.ClientError) as e:
-                transient = isinstance(e, errors.ServerError) or getattr(e, "code", None) == 429
-                if not transient or delay is None:
-                    raise
-                await asyncio.sleep(delay)
+        log = logging.getLogger("invoice_agent.extract")
+        last_exc: Exception | None = None
+        attempts = 0
+        for rnd in range(self.ROUNDS):
+            if rnd:
+                await asyncio.sleep(self.PAUSE_BETWEEN_ROUNDS_S)
+            for model in self.models:
+                with_thinking = True
+                for _ in range(2):  # second pass only if the model rejects the thinking setting
+                    attempts += 1
+                    try:
+                        response = await self.client.aio.models.generate_content(
+                            model=model, contents=contents, config=self._config(with_thinking))
+                        return response, model, attempts
+                    except errors.ClientError as e:
+                        if getattr(e, "code", None) == 400 and with_thinking and "hinking" in str(e):
+                            with_thinking = False
+                            continue
+                        if not self._is_skippable(e):
+                            raise
+                        last_exc = e
+                    except Exception as e:  # noqa: BLE001 - classified below
+                        if not self._is_skippable(e):
+                            raise
+                        last_exc = e
+                    log.warning("Gemini model %s unavailable (%s); trying next", model, type(last_exc).__name__)
+                    break
+        assert last_exc is not None
+        raise last_exc
 
 
 class MockExtractor:
