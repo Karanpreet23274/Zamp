@@ -1,0 +1,22 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data
+data/*.db
+data/*.db-journal
+data/uploads/
+
+# Tooling output
+.playwright/
+screenshots/
+.secrets.baseline.tmp

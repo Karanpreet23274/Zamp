@@ -1,0 +1,30 @@
+# Render Blueprint: one Docker web service. Secrets are set in the Render dashboard (sync: false), never in git.
+services:
+  - type: web
+    name: invoice-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: EXTRACTOR          # gemini (free tier) or claude
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DATABASE_URL        # Neon Postgres connection string
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: CONTACT_NAME
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: CONTACT_LINKEDIN
+        sync: false
+      - key: CONTACT_GITHUB
+        sync: false

@@ -1,0 +1,8 @@
+po_number,vendor_id,description,tax_rate_percent,status
+PO-1001,V001,Office stationery & printer consumables,18,open
+PO-1002,V002,IT support retainer - Q4 (billable in phases),18,open
+PO-1003,V003,Mumbai-Pune full truckload freight,18,open
+PO-1004,V005,Corrugated shipping boxes,18,open
+PO-1005,V005,Bubble wrap rolls,18,open
+PO-1006,V006,Office lighting & electrical retrofit,18,open
+PO-1007,V004,Housekeeping services - November,18,open

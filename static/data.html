@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POs &amp; Vendors · Invoice Agent</title>
+  <meta name="description" content="Reference data the rules check against: approved vendor master and open purchase orders with billed and remaining balances.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Invoice Agent: purchase orders and vendors">
+  <meta property="og:description" content="Vendor master and live purchase order balances used for invoice matching.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/common.js" defer></script>
+  <script src="/static/data.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28">Invoice Agent <small>AP automation</small></a>
+      <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav id="site-nav" class="nav" aria-label="Main">
+        <a href="/">New Run</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/data">POs &amp; Vendors</a>
+        <a href="/admin">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="page-head">
+      <div>
+        <h1>Purchase Orders &amp; Vendors</h1>
+        <p>The procurement data the rules check every invoice against. PO balances go down as invoices are approved. Amounts are net of tax. Tolerance: <span id="tolerance">–</span>.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="po-title">
+      <div class="card-head"><h2 id="po-title">Purchase Orders</h2></div>
+      <div id="po-body"><div class="card-body stack"><div class="skeleton"></div><div class="skeleton"></div></div></div>
+    </section>
+
+    <section class="card mt-20" aria-labelledby="v-title">
+      <div class="card-head"><h2 id="v-title">Vendor Master</h2></div>
+      <div id="v-body"><div class="card-body stack"><div class="skeleton"></div></div></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span id="footer-by">Invoice Agent · AI reads, rules decide.</span>
+      <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
+    </div>
+  </footer>
+</body>
+</html>

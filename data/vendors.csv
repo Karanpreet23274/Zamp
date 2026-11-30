@@ -1,0 +1,7 @@
+vendor_id,name,aliases,gstin,status
+V001,Acme Office Supplies Pvt Ltd,Acme Office Supplies|Acme Supplies,27AABCA1234F1Z5,approved
+V002,Brightline IT Services LLP,Brightline IT|Brightline IT Services,29AAKFB5678K1Z2,approved
+V003,Northwind Logistics Pvt Ltd,Northwind Logistics|Northwind,07AACCN9012P1Z8,approved
+V004,Zenith Facility Management,Zenith FM|Zenith Facilities,33AAFCZ3456Q1Z1,blocked
+V005,Kaveri Packaging Industries,Kaveri Packaging,24AAGCK7890R1Z4,approved
+V006,Sahyadri Electricals Pvt Ltd,Sahyadri Electricals|Sahyadri Electric,27AAHCS2468M1Z9,approved

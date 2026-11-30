@@ -1,0 +1,11 @@
+# Text files: LF in the repo and on Linux servers (Dockerfile, shell, Python).
+* text=auto eol=lf
+# Windows-only scripts keep CRLF.
+*.ps1 text eol=crlf
+# Binary files must never be converted (sample invoice PDFs are checksummed in manifest.json).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.db binary

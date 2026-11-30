@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+reportlab==5.1.2
+pymupdf==1.28.2
+playwright
+pip-audit
+detect-secrets

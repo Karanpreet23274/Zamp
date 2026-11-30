@@ -1,0 +1,324 @@
+[
+  {
+    "id": "01_happy_sahyadri",
+    "file": "01_happy_sahyadri.pdf",
+    "title": "Clean invoice, exact PO match",
+    "scenario": "Happy path",
+    "expected": "APPROVE",
+    "sha256": "a912f7ec47ba7f57d1701c4fc9eab2c0c02e3fea6f3cc4f44e9843a9f58c398f",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Sahyadri Electricals Pvt Ltd",
+      "vendor_gstin": "27AAHCS2468M1Z9",
+      "invoice_number": "SE/26-27/1182",
+      "invoice_date": "2026-11-18",
+      "po_reference": "PO-1006",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "LED panel light 2x2 ft 40W",
+          "quantity": 120,
+          "unit_price": 1150,
+          "amount": 138000
+        },
+        {
+          "description": "MCB 32A double pole",
+          "quantity": 60,
+          "unit_price": 400,
+          "amount": 24000
+        }
+      ],
+      "subtotal": 162000,
+      "tax_amount": 29160.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 191160.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "02_split_a_brightline",
+    "file": "02_split_a_brightline.pdf",
+    "title": "Split PO - phase 1 of 2",
+    "scenario": "Edge: split PO (part 1)",
+    "expected": "APPROVE",
+    "sha256": "8bdb6c651da75cb1c175de18e9da7353e68a1f3bdabf9796faf19f06bf28f7ed",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Brightline IT Services LLP",
+      "vendor_gstin": "29AAKFB5678K1Z2",
+      "invoice_number": "BIT-2026-0311",
+      "invoice_date": "2026-11-05",
+      "po_reference": "PO-1002",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "IT support retainer - Q4 (Phase 1: Oct-Nov)",
+          "quantity": 1,
+          "unit_price": 60000,
+          "amount": 60000
+        }
+      ],
+      "subtotal": 60000,
+      "tax_amount": 10800.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 70800.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "03_split_b_brightline",
+    "file": "03_split_b_brightline.pdf",
+    "title": "Split PO - phase 2 exceeds remaining balance",
+    "scenario": "Edge: split PO over-billing",
+    "expected": "HOLD",
+    "sha256": "8e7f10bcbfce6683da1e66ce5c3c03403dc143f1a9cadc82f0f97b4c651ff05d",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Brightline IT Services LLP",
+      "vendor_gstin": "29AAKFB5678K1Z2",
+      "invoice_number": "BIT-2026-0342",
+      "invoice_date": "2026-11-26",
+      "po_reference": "PO-1002",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "IT support retainer - Q4 (Phase 2: Dec)",
+          "quantity": 1,
+          "unit_price": 40000,
+          "amount": 40000
+        },
+        {
+          "description": "Additional on-site support (4 days)",
+          "quantity": 4,
+          "unit_price": 2000,
+          "amount": 8000
+        }
+      ],
+      "subtotal": 48000,
+      "tax_amount": 8640.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 56640.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "04_dup_original_northwind",
+    "file": "04_dup_original_northwind.pdf",
+    "title": "Freight invoice (original)",
+    "scenario": "Edge: duplicate (original)",
+    "expected": "APPROVE",
+    "sha256": "7289dae03f77bf3085bbd92759784d4150c283013696db3b3515bb1e33885bef",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Northwind Logistics Pvt Ltd",
+      "vendor_gstin": "07AACCN9012P1Z8",
+      "invoice_number": "INV-0457",
+      "invoice_date": "2026-11-10",
+      "po_reference": "PO-1003",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Mumbai-Pune FTL trip (20 ft container)",
+          "quantity": 6,
+          "unit_price": 15000,
+          "amount": 90000
+        }
+      ],
+      "subtotal": 90000,
+      "tax_amount": 16200.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 106200.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "05_dup_resubmit_northwind",
+    "file": "05_dup_resubmit_northwind.pdf",
+    "title": "Same invoice resubmitted as INV-457",
+    "scenario": "Edge: duplicate resubmission",
+    "expected": "REJECT",
+    "sha256": "39e53bc30e81690109770cf2143a147372e727bf6a6dd79aaeeca49c795c65f1",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Northwind Logistics Pvt Ltd",
+      "vendor_gstin": "07AACCN9012P1Z8",
+      "invoice_number": "INV-457",
+      "invoice_date": "2026-11-10",
+      "po_reference": "PO-1003",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Mumbai-Pune FTL trip (20 ft container)",
+          "quantity": 6,
+          "unit_price": 15000,
+          "amount": 90000
+        }
+      ],
+      "subtotal": 90000,
+      "tax_amount": 16200.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 106200.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "06_no_po_kaveri",
+    "file": "06_no_po_kaveri.pdf",
+    "title": "No PO reference, GST-inclusive pricing",
+    "scenario": "Edge: missing PO + tax-inclusive",
+    "expected": "APPROVE",
+    "sha256": "7f6189b1403c554a71ff131d80e2379ab63709123545f07075559c261ae64691",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Kaveri Packaging Industries",
+      "vendor_gstin": "24AAGCK7890R1Z4",
+      "invoice_number": "KPI/2611/078",
+      "invoice_date": "2026-11-21",
+      "po_reference": null,
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Corrugated box 5-ply 18x12x12 in",
+          "quantity": 2000,
+          "unit_price": 21.24,
+          "amount": 42480.0
+        }
+      ],
+      "subtotal": 36000.0,
+      "tax_amount": 6480.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": true,
+      "total": 42480.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "07_scanned_acme",
+    "file": "07_scanned_acme.pdf",
+    "title": "Scanned paper invoice (image only)",
+    "scenario": "Edge: scanned document",
+    "expected": "APPROVE",
+    "sha256": "74c99b05e5d76f7cec1ee16db78f568ed9cb4b755901e44fc07c4f0e3b583646",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Acme Office Supplies Pvt Ltd",
+      "vendor_gstin": "27AABCA1234F1Z5",
+      "invoice_number": "ACM/1123",
+      "invoice_date": "2026-11-23",
+      "po_reference": "PO-1001",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "A4 copier paper (ream of 500 sheets)",
+          "quantity": 100,
+          "unit_price": 250,
+          "amount": 25000
+        },
+        {
+          "description": "Laser toner cartridge 88A",
+          "quantity": 10,
+          "unit_price": 1500,
+          "amount": 15000
+        }
+      ],
+      "subtotal": 40000,
+      "tax_amount": 7200.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 47200.0,
+      "confidence": {
+        "vendor_name": 0.95,
+        "invoice_number": 0.9,
+        "invoice_date": 0.92,
+        "po_reference": 0.9,
+        "total": 0.94
+      },
+      "notes": null
+    }
+  },
+  {
+    "id": "08_blocked_zenith",
+    "file": "08_blocked_zenith.pdf",
+    "title": "Invoice from a blocked vendor",
+    "scenario": "Edge: blocked vendor",
+    "expected": "REJECT",
+    "sha256": "3734b69296143c2111fcaccd558829d9ab2c669097b59e3bfa7b6058123ba737",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Zenith Facility Management",
+      "vendor_gstin": "33AAFCZ3456Q1Z1",
+      "invoice_number": "ZFM-NOV-221",
+      "invoice_date": "2026-11-28",
+      "po_reference": "PO-1007",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Housekeeping staff - monthly",
+          "quantity": 1,
+          "unit_price": 85000,
+          "amount": 85000
+        }
+      ],
+      "subtotal": 85000,
+      "tax_amount": 15300.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 100300.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
+  }
+]
