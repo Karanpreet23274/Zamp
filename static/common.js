@@ -37,6 +37,7 @@ const IA = (() => {
     search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3",
     refresh: "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",
     trash: "M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14",
+    chevron: "m9 6 6 6-6 6",
   };
   function icon(name) {
     const svg = document.createElementNS(SVG_NS, "svg");
