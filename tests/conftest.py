@@ -33,6 +33,34 @@ def anyio_backend():
     return "asyncio"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def reject_tz_aware_timestamps():
+    """Postgres (asyncpg) rejects timezone-aware datetimes for TIMESTAMP WITHOUT TIME ZONE columns,
+    while SQLite accepts them silently. Fail any test that would send one, so SQLite tests catch it."""
+    from datetime import datetime
+
+    from sqlalchemy import event, inspect
+    from sqlalchemy.orm import Session
+
+    # Checked at ORM flush time: SQLite's driver turns datetimes into text before the cursor sees them.
+    def check(session, flush_context, instances):
+        for obj in list(session.new) + list(session.dirty):
+            state = inspect(obj)
+            for attr in state.mapper.column_attrs:
+                v = getattr(obj, attr.key, None)
+                if isinstance(v, datetime) and v.tzinfo is not None:
+                    raise AssertionError(f"tz-aware datetime in {type(obj).__name__}.{attr.key} (breaks on Postgres)")
+
+    # Column defaults (e.g. created_at=utcnow) are applied after before_flush, so check the default too.
+    from app.db import utcnow
+    if utcnow().tzinfo is not None:
+        raise AssertionError("app.db.utcnow() returns a tz-aware datetime (breaks on Postgres)")
+
+    event.listen(Session, "before_flush", check)
+    yield
+    event.remove(Session, "before_flush", check)
+
+
 @pytest.fixture
 async def client():
     import httpx

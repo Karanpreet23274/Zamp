@@ -14,7 +14,13 @@ Money = Numeric(14, 2, asdecimal=True)
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    """Current UTC time as a *naive* datetime.
+
+    Columns are TIMESTAMP WITHOUT TIME ZONE and always hold UTC. Postgres' asyncpg driver rejects
+    timezone-aware values for such columns (SQLite silently accepts them), so we strip tzinfo here;
+    the API re-labels values as UTC before sending them to the browser.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):

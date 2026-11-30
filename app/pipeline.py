@@ -15,7 +15,7 @@ from sqlalchemy import select
 
 from . import rules
 from .config import get_settings
-from .db import LedgerEntry, PurchaseOrder, Run, SessionLocal, StageEvent, Vendor
+from .db import LedgerEntry, PurchaseOrder, Run, SessionLocal, StageEvent, Vendor, utcnow
 from .extract import ExtractionError, get_extractor
 from .schemas import InvoiceExtraction, StageResult
 
@@ -300,7 +300,7 @@ async def _finish(run_id, state, outcome, started, status="completed", error=Non
         run = await s.get(Run, run_id)
         run.status = status
         run.error = error
-        run.finished_at = datetime.now(timezone.utc)
+        run.finished_at = utcnow()
         run.duration_ms = int((time.perf_counter() - started) * 1000)
         run.file_kind = state.get("kind")
         run.decision = outcome["decision"]
