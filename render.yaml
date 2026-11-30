@@ -4,6 +4,7 @@ services:
     name: invoice-agent
     runtime: docker
     plan: free
+    region: singapore          # same region as the Neon database (AWS ap-southeast-1)
     healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
