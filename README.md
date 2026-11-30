@@ -1,5 +1,7 @@
 # Invoice Agent: invoice PDF to a reasoned AP decision
 
+**Live:** https://zamp-ouag.onrender.com (free tier: the first visit after idle can take ~30-60 s to wake up)
+
 A working accounts-payable process: drop in a vendor invoice (digital PDF, scanned PDF or photo) and it goes through
 8 visible stages and ends in **Approve**, **Hold for review** or **Reject**, with the exact reasons and the next step.
 Approved invoices are posted to a ledger and consume purchase-order balances, so later invoices are checked against
@@ -61,7 +63,7 @@ Tolerance: ±2% or ₹500, whichever is lower (configurable). Confidence thresho
   No CORS (same-origin only). The frontend never parses data as HTML.
 - Rate limits per IP (runs 10/min, login 5/min). Generic error messages to clients. `/docs` off in production.
 - ORM-parameterised queries only; Postgres over TLS; run as a non-root user in Docker.
-- Checks: `pytest` (28 tests incl. auth/CSRF/upload abuse/headers), `pip-audit` (no known vulns), `detect-secrets`.
+- Checks: `pytest` (32 tests incl. auth/CSRF/upload abuse/headers/AI model fallback), `pip-audit` (no known vulns), `detect-secrets`.
 
 ## Run locally
 ```powershell
