@@ -41,8 +41,9 @@ Tolerance: ±2% or ₹500, whichever is lower (configurable). Confidence thresho
 | 6 | Kaveri Packaging | No PO number + GST-inclusive prices → PO inferred, tax back-calculated | Approve |
 | 7 | Acme (scanned) | Image-only, rotated, noisy scan read by vision | Approve |
 | 8 | Zenith FM | Vendor is blocked in the vendor master | **Reject** |
+| 9 | Kaveri Packaging (messy) | No invoice number, and the printed total doesn't add up (₹22,500 + ₹4,050 ≠ ₹27,450) | **Hold** |
 
-`python scripts/run_samples.py` runs all eight and checks the outcomes.
+`python scripts/run_samples.py` runs all nine and checks the outcomes.
 
 ## Assumptions
 - Buyer is an Indian company; invoices in INR with GST (CGST+SGST or IGST). Amounts compared **net of tax** against POs.

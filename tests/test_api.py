@@ -19,9 +19,13 @@ async def test_all_demo_scenarios_in_order(client):
         assert len([e for e in data["events"] if e["stage"]]) == 8  # every stage recorded for replay
     runs = (await client.get("/api/runs")).json()
     assert runs["kpis"]["total"] == len(MANIFEST)
-    assert runs["kpis"]["held"] == 1 and runs["kpis"]["rejected"] == 2
+    k = runs["kpis"]
+    assert k["held"] == 2 and k["rejected"] == 2
+    assert k["touchless_pct"] == round(100 * 7 / 9)            # approvals + rejections need no person
+    assert k["duplicate_value_stopped"] == "106200.00"           # the INV-457 resubmission
+    assert k["held_value"] == str(56640.00 + 27450.00) + "0"     # split-PO overbill + messy invoice
     held = (await client.get("/api/runs?decision=HOLD")).json()["runs"]
-    assert [r["vendor_name"] for r in held] == ["Brightline IT Services LLP"]
+    assert sorted(r["vendor_name"] for r in held) == ["Brightline IT Services LLP", "Kaveri Packaging Industries"]
 
 
 async def test_sse_stream_replays_finished_run(client):

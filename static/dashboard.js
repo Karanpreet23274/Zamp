@@ -50,7 +50,11 @@
     const k = data.kpis;
     $("k-total").textContent = k.total;
     $("k-approved").textContent = k.approved;
-    $("k-held").textContent = k.held;
+    $("k-held-n").textContent = k.held;
+    $("k-touchless").textContent = k.touchless_pct == null ? "–" : `${k.touchless_pct}%`;
+    $("k-dup").textContent = inr(k.duplicate_value_stopped);
+    $("k-held").textContent = inr(k.held_value);
+    $("k-speed").textContent = ms(k.avg_duration_ms);
     $("k-rejected").textContent = k.rejected;
     $("k-value").textContent = inr(k.approved_value);
     renderRuns(data.runs, s);

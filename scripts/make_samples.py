@@ -203,6 +203,8 @@ def build() -> list[dict]:
             rows = gst(sub, inv.get("interstate", False))
             tax = round(sum(a for _, a in rows), 2)
             inv.update(subtotal=sub, tax_rows=rows, total=round(sub + tax, 2))
+            if inv.get("total_error"):  # a typo in the printed total
+                inv["total"] = round(inv["total"] + inv["total_error"], 2)
             truth_sub, truth_tax = sub, tax
         pdf = draw_invoice(inv, style)
         if scanned:
@@ -285,6 +287,12 @@ def build() -> list[dict]:
         "vendor": "Zenith Facility Management", "vendor_addr": "Anna Salai, Chennai 600002", "gstin": "33AAFCZ3456Q1Z1",
         "number": "ZFM-NOV-221", "date_iso": "2026-11-28", "date_display": "28 Nov 2026", "po": "PO-1007", "interstate": True,
         "lines": [("Housekeeping staff - monthly", 1, 85000)],
+    }, "minimal")
+    add("09_messy_kaveri", "No invoice number, total doesn't add up", "Edge: missing data + math error", "HOLD", {
+        "vendor": "Kaveri Packaging Industries", "vendor_addr": "GIDC Estate, Vatva, Ahmedabad 382445", "gstin": "24AAGCK7890R1Z4",
+        "number": None, "date_iso": "2026-11-27", "date_display": "27.11.2026", "po": "PO-1005", "total_error": 900,
+        "notes": ["Handwritten correction on total. Please process urgently."],
+        "lines": [("Bubble wrap roll 1m x 100m", 50, 450)],
     }, "minimal")
     return S
 

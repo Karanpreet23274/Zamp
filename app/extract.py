@@ -151,6 +151,8 @@ class GeminiExtractor:
         except Exception as e:  # httpx timeouts etc. surface as library-specific types
             if "timeout" in type(e).__name__.lower() or "timed out" in str(e).lower():
                 raise ExtractionError("The AI service took too long to respond. Try again.") from e
+            if "connect" in type(e).__name__.lower():  # DNS / TLS / refused (httpx ConnectError)
+                raise ExtractionError("Could not reach the AI service. Check the network and try again.") from e
             raise
 
         parsed = response.parsed if isinstance(response.parsed, InvoiceExtraction) else None

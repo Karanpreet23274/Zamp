@@ -102,7 +102,7 @@ def _page(name: str):
     return handler
 
 
-for path, page in (("/", "index.html"), ("/dashboard", "dashboard.html"), ("/data", "data.html"), ("/admin", "admin.html")):
+for path, page in (("/", "index.html"), ("/dashboard", "dashboard.html"), ("/data", "data.html"), ("/admin", "admin.html"), ("/rules", "rules.html")):
     app.add_api_route(path, _page(page), methods=["GET"], include_in_schema=False)
 
 
@@ -192,11 +192,29 @@ async def list_runs(decision: str | None = Query(None, pattern="^(APPROVE|HOLD|R
     total_runs = sum(c for _, c, _, _ in rows)
     durations = [(a, c) for d, c, _, a in rows if a is not None and d is not None]
     avg_ms = int(sum(a * c for a, c in durations) / max(1, sum(c for _, c in durations))) if durations else None
+    impact = await _impact_metrics()
     return {
         "kpis": {"total": total_runs, "approved": counts.get("APPROVE", 0), "held": counts.get("HOLD", 0),
-                 "rejected": counts.get("REJECT", 0), "approved_value": str(approved_value), "avg_duration_ms": avg_ms},
+                 "rejected": counts.get("REJECT", 0), "approved_value": str(approved_value), "avg_duration_ms": avg_ms,
+                 **impact},
         "runs": [pipeline.run_summary(r) for r in runs],
     }
+
+
+DUPLICATE_RULES = {"DUPLICATE_INVOICE", "DUPLICATE_FILE"}
+
+
+async def _impact_metrics() -> dict:
+    """Business view of all completed runs: how much needed no person, and money protected or waiting."""
+    async with SessionLocal() as s:
+        rows = (await s.execute(select(Run.decision, Run.total, Run.reasons).where(Run.decision.is_not(None)))).all()
+    decided = len(rows)
+    touchless = sum(1 for d, _, _ in rows if d in ("APPROVE", "REJECT"))
+    dup_value = sum((t or Decimal("0")) for d, t, reasons in rows
+                    if d == "REJECT" and any(r.get("rule") in DUPLICATE_RULES for r in (reasons or [])))
+    held_value = sum((t or Decimal("0")) for d, t, _ in rows if d == "HOLD")
+    return {"touchless_pct": round(100 * touchless / decided) if decided else None,
+            "duplicate_value_stopped": str(dup_value), "held_value": str(held_value)}
 
 
 async def _load_run(run_id: str) -> Run:

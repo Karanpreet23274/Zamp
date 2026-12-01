@@ -320,5 +320,43 @@
       },
       "notes": null
     }
+  },
+  {
+    "id": "09_messy_kaveri",
+    "file": "09_messy_kaveri.pdf",
+    "title": "No invoice number, total doesn't add up",
+    "scenario": "Edge: missing data + math error",
+    "expected": "HOLD",
+    "sha256": "41f8897388401c26827406691d9d2f2e1ca9b1f5ae370b3c1e83aa225e25e856",
+    "ground_truth": {
+      "is_invoice": true,
+      "vendor_name": "Kaveri Packaging Industries",
+      "vendor_gstin": "24AAGCK7890R1Z4",
+      "invoice_number": null,
+      "invoice_date": "2026-11-27",
+      "po_reference": "PO-1005",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Bubble wrap roll 1m x 100m",
+          "quantity": 50,
+          "unit_price": 450,
+          "amount": 22500
+        }
+      ],
+      "subtotal": 22500,
+      "tax_amount": 4050.0,
+      "tax_rate_percent": 18.0,
+      "prices_include_tax": false,
+      "total": 27450.0,
+      "confidence": {
+        "vendor_name": 0.98,
+        "invoice_number": 0.97,
+        "invoice_date": 0.97,
+        "po_reference": 0.97,
+        "total": 0.98
+      },
+      "notes": null
+    }
   }
 ]
