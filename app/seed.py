@@ -8,7 +8,7 @@ from decimal import Decimal
 from sqlalchemy import delete, func, select
 
 from .config import ROOT
-from .db import LedgerEntry, POLine, PurchaseOrder, Run, SessionLocal, StageEvent, Vendor
+from .db import AuditEvent, LedgerEntry, POLine, PurchaseOrder, Run, SessionLocal, StageEvent, Vendor
 
 DATA = ROOT / "data"
 
@@ -48,6 +48,7 @@ async def reset_demo(clear_runs: bool) -> None:
     async with SessionLocal() as s:
         await s.execute(delete(LedgerEntry))
         if clear_runs:
+            await s.execute(delete(AuditEvent))
             await s.execute(delete(StageEvent))
             await s.execute(delete(Run))
         await s.commit()

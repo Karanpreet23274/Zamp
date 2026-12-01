@@ -13,6 +13,8 @@
     try {
       const me = await api("/api/auth/me");
       show(me.admin, me.csrf);
+      const next = new URLSearchParams(location.search).get("next");
+      if (me.admin && next && /^\/runs\/[0-9a-f-]{36}$/.test(next)) location.replace(next);
     } catch {
       show(false);
     }
@@ -42,6 +44,9 @@
       const res = await api("/api/auth/login", { method: "POST", json: { password } });
       $("password").value = "";
       show(true, res.csrf);
+      // Came from a run's "sign in to fix this" link: go straight back to it (only same-site run pages).
+      const next = new URLSearchParams(location.search).get("next");
+      if (next && /^\/runs\/[0-9a-f-]{36}$/.test(next)) { location.href = next; return; }
       toast("Signed in as admin.", "success");
     } catch (err) {
       setLoginError(err.message);

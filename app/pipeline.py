@@ -82,10 +82,31 @@ async def create_run(data: bytes, filename: str, source: str, media_type: str) -
         s.add(Run(id=run_id, source=source, filename=filename[:255], file_sha256=sha,
                   extractor=get_extractor().name, status="running"))
         await s.commit()
-    task = asyncio.create_task(execute(run_id, data, media_type, sha))
+    _spawn(execute(run_id, data, media_type, sha))
+    return run_id
+
+
+async def create_recheck(parent: Run) -> str:
+    """Run every rule again for an earlier run, reusing its AI reading.
+
+    Uploaded files are never stored, so a re-check cannot re-read the document; it doesn't need to: the
+    extraction is kept on the run. Only the rules run again, against today's vendor master, POs and ledger.
+    """
+    run_id = str(uuid.uuid4())
+    async with SessionLocal() as s:
+        s.add(Run(id=run_id, source="recheck", filename=parent.filename, file_sha256=parent.file_sha256,
+                  extractor=parent.extractor, status="running", parent_run_id=parent.id))
+        await s.commit()
+    reuse = {"extraction": parent.extraction, "parent_id": parent.id, "file_kind": parent.file_kind,
+             "extractor": parent.extractor}
+    _spawn(execute(run_id, b"", "", parent.file_sha256, reuse=reuse))
+    return run_id
+
+
+def _spawn(coro) -> None:
+    task = asyncio.create_task(coro)
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
-    return run_id
 
 
 class _Ctx:
@@ -146,7 +167,7 @@ async def _const(status, message, detail):
     return status, message, detail
 
 
-async def execute(run_id: str, data: bytes, media_type: str, sha: str) -> None:
+async def execute(run_id: str, data: bytes, media_type: str, sha: str, reuse: dict | None = None) -> None:
     settings = get_settings()
     ctx = _Ctx(run_id)
     started = time.perf_counter()
@@ -154,6 +175,10 @@ async def execute(run_id: str, data: bytes, media_type: str, sha: str) -> None:
     try:
         # 1. Intake ------------------------------------------------------------------------------
         async def intake():
+            if reuse:
+                state["kind"] = reuse.get("file_kind")
+                return "passed", "Re-check of an earlier run: same document, checked again against today's data.", \
+                    {"rechecks_run_id": reuse["parent_id"], "sha256": sha[:16] + "…"}
             kind, pages = await asyncio.to_thread(detect_kind, data, media_type)
             state["kind"] = kind
             label = {"text_pdf": "Digital PDF with a text layer", "scanned_pdf": "Scanned PDF (no text layer) - AI will read the image",
@@ -164,6 +189,12 @@ async def execute(run_id: str, data: bytes, media_type: str, sha: str) -> None:
 
         # 2. Extract -----------------------------------------------------------------------------
         async def extract():
+            if reuse:
+                ex = InvoiceExtraction.model_validate(reuse["extraction"])
+                state["ex"] = ex
+                return "passed", "Reused the earlier reading of this invoice; no new AI call.", \
+                    {"extraction": ex.model_dump(), "model": f"reused from earlier run ({reuse.get('extractor')})",
+                     "reused_from_run_id": reuse["parent_id"]}
             try:
                 ex, meta = await get_extractor().extract(data, media_type, sha)
             except ExtractionError as e:
@@ -338,5 +369,5 @@ def run_summary(run: Run) -> dict:
         "vendor_name": run.vendor_name, "vendor_id": run.vendor_id, "invoice_number": run.invoice_number,
         "invoice_date": run.invoice_date, "po_number": run.po_number,
         "total": str(run.total) if run.total is not None else None, "currency": run.currency,
-        "duration_ms": run.duration_ms,
+        "duration_ms": run.duration_ms, "parent_run_id": run.parent_run_id,
     }

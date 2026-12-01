@@ -126,6 +126,8 @@
   function resetView() {
     if (currentSource) currentSource.close();
     currentRunId = null;
+    $("onboard").replaceChildren();
+    $("onboard").hidden = true;
     $("timeline").hidden = true;
     $("run-empty").hidden = false;
     $("decision").replaceChildren();
@@ -141,6 +143,8 @@
     currentRunId = id;
     $("run-error").hidden = true;
     $("decision").replaceChildren();
+    $("onboard").replaceChildren();
+    $("onboard").hidden = true;
     $("run-actions").hidden = true;
     let data;
     try {
@@ -243,12 +247,169 @@
       el("a", { class: "btn", href: "/dashboard", text: "View all runs" }),
       el("a", { class: "btn btn-primary", href: "/", text: "Process another invoice" }),
     ];
+    let me = { admin: false };
     try {
-      const me = await api("/api/auth/me");
+      me = await api("/api/auth/me");
       if (me.admin) children.unshift(el("button", { class: "btn btn-danger", type: "button", onclick: () => deleteRun(run.id, me.csrf) }, icon("trash"), "Delete run"));
     } catch { /* not admin */ }
     actions.replaceChildren(...children);
     actions.hidden = false;
+    let detail = null;
+    try { detail = await api(`/api/runs/${run.id}`); } catch { /* panel below is optional */ }
+    renderLineage(run, detail ? detail.audit : []);
+    renderOnboardEntry(run, me, detail ? detail.can_onboard : false);
+  }
+
+  // ------------------------------------------------------------------ onboarding (human-confirmed)
+  const AUDIT_TEXT = {
+    "vendor.onboarded": (d) => `Added vendor ${d.vendor_id} (${d.name})`,
+    "po.created": (d) => `Created purchase order ${d.po_number} for ${inr(d.net_amount)} net`,
+  };
+
+  function renderLineage(run, audit) {
+    const parts = [];
+    if (run.parent_run_id) {
+      parts.push(el("p", { class: "lineage" }, "Re-check of an ", el("a", { href: `/runs/${run.parent_run_id}`, text: "earlier run" }),
+        ", using the same reading of the invoice against today's vendors and purchase orders."));
+    }
+    if (audit && audit.length) {
+      parts.push(el("div", { class: "audit" }, el("h3", { text: "Changes made from this invoice" }),
+        el("ul", {}, audit.map((a) => el("li", {},
+          el("span", { text: (AUDIT_TEXT[a.action] || (() => a.action))(a.detail || {}) }),
+          el("span", { class: "muted", text: ` · by ${a.actor}, ${when(a.at)}` }))))));
+    }
+    if (parts.length) $("decision").append(...parts);
+  }
+
+  function renderOnboardEntry(run, me, canOnboard) {
+    const box = $("onboard");
+    box.replaceChildren();
+    box.hidden = true;
+    if (!canOnboard) return;
+    const unknownVendor = (run.reasons || []).some((r) => r.rule === "VENDOR_UNKNOWN");
+    const title = unknownVendor ? "New supplier? Add it from this invoice" : "No purchase order? Create one from this invoice";
+    const text = unknownVendor
+      ? "This supplier isn't in the vendor master, so the invoice was stopped. If you've verified the supplier, an admin can add it and a purchase order using the details the AI read, then re-check the invoice."
+      : "No open purchase order covers this invoice. An admin can raise one using the details the AI read, then re-check the invoice.";
+    const action = me.admin
+      ? el("button", { class: "btn btn-primary", type: "button", onclick: () => openOnboardForm(run, me.csrf) }, unknownVendor ? "Review & add supplier" : "Review & create PO")
+      : el("a", { class: "btn", href: `/admin?next=${encodeURIComponent(`/runs/${run.id}`)}` }, "Sign in as admin to fix this");
+    box.append(el("div", { class: "onboard-entry" },
+      el("div", {}, el("h3", { text: title }), el("p", { class: "muted", text })), action));
+    box.hidden = false;
+  }
+
+  function moneyInput(name, value, label) {
+    return el("input", { type: "text", inputmode: "decimal", name, value, autocomplete: "off", "aria-label": label, spellcheck: "false" });
+  }
+
+  async function openOnboardForm(run, csrf) {
+    const box = $("onboard");
+    box.replaceChildren(el("p", { class: "muted", text: "Preparing the form from the invoice…" }));
+    let draft;
+    try { draft = await api(`/api/admin/runs/${run.id}/onboarding`); }
+    catch (e) { box.replaceChildren(el("div", { class: "alert alert-error", role: "alert", text: e.message })); return; }
+    if (!draft.eligible) { box.replaceChildren(el("div", { class: "alert alert-info", text: draft.reason })); return; }
+
+    const v = draft.vendor, po = draft.po;
+    const linesBody = el("tbody");
+    const totalCell = el("strong", { class: "num" });
+    const status = el("p", { class: "form-status", role: "status" });
+    const recalc = () => {
+      let sum = 0;
+      linesBody.querySelectorAll("tr").forEach((tr) => {
+        const q = parseFloat(tr.querySelector('[name="quantity"]').value) || 0;
+        const p = parseFloat(tr.querySelector('[name="unit_price"]').value) || 0;
+        tr.querySelector(".line-total").textContent = inr(q * p);
+        sum += q * p;
+      });
+      totalCell.textContent = inr(sum);
+    };
+    const addLine = (l = { description: "", quantity: "1", unit_price: "0" }) => {
+      const tr = el("tr", {},
+        el("td", {}, el("input", { type: "text", name: "description", value: l.description, "aria-label": "Line description", maxlength: "300", autocomplete: "off" })),
+        el("td", { class: "r" }, moneyInput("quantity", l.quantity, "Quantity")),
+        el("td", { class: "r" }, moneyInput("unit_price", l.unit_price, "Unit price, before tax")),
+        el("td", { class: "r line-total num" }),
+        el("td", {}, el("button", { class: "btn btn-ghost btn-icon btn-sm", type: "button", "aria-label": "Remove line",
+          onclick: () => { if (linesBody.children.length > 1) { tr.remove(); recalc(); } } }, icon("x"))));
+      tr.addEventListener("input", recalc);
+      linesBody.append(tr);
+    };
+    po.lines.forEach(addLine);
+
+    const field = (label, input, hint) => el("div", { class: "field" }, el("label", { for: input.id, text: label }), input, hint ? el("p", { class: "field-hint", text: hint }) : null);
+    const inp = (id, value, extra = {}) => el("input", { id, name: id, type: "text", value: value ?? "", autocomplete: "off", ...extra });
+
+    const vendorSection = v.exists
+      ? el("fieldset", { class: "ob-section" }, el("legend", { text: "Supplier" }),
+          el("p", {}, "Already in the vendor master: ", el("strong", { text: `${v.name} (${v.vendor_id})` }), ". Only a purchase order is needed."))
+      : el("fieldset", { class: "ob-section" }, el("legend", { text: "New supplier" }),
+          el("div", { class: "ob-grid" },
+            field("Legal name", inp("vendor_name", v.name, { maxlength: "200", required: true })),
+            field("GSTIN", inp("gstin", v.gstin, { maxlength: "20", spellcheck: "false" }), "15 characters, e.g. 27AAJCT4455L1Z3. Leave empty if the supplier has none.")));
+
+    const poSection = el("fieldset", { class: "ob-section" }, el("legend", { text: "Purchase order" }),
+      el("div", { class: "ob-grid" },
+        field("PO number", inp("po_number", po.po_number, { maxlength: "32", spellcheck: "false", readonly: po.uses_invoice_reference || null }),
+          po.uses_invoice_reference ? "Uses the PO number printed on the invoice." : "Next free number; you can change it."),
+        field("Tax rate (%)", inp("tax_rate_percent", po.tax_rate_percent, { inputmode: "decimal" })),
+        el("div", { class: "field ob-wide" }, el("label", { for: "po_description", text: "Description" }), inp("po_description", po.description, { maxlength: "300" }))),
+      el("div", { class: "table-wrap" }, el("table", { class: "ob-lines" },
+        el("thead", {}, el("tr", {}, el("th", { text: "Item" }), el("th", { class: "r", text: "Qty" }), el("th", { class: "r", text: "Unit price (net)" }), el("th", { class: "r", text: "Line total" }), el("th", { "aria-label": "Remove" }))),
+        linesBody)),
+      el("div", { class: "ob-total" },
+        el("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => { addLine(); recalc(); } }, "+ Add line"),
+        el("span", {}, "PO total before tax: ", totalCell)),
+      po.prices_were_tax_inclusive ? el("p", { class: "field-hint", text: "The invoice showed tax-inclusive prices; unit prices here are converted to before tax." }) : null);
+
+    const submit = el("button", { class: "btn btn-primary", type: "submit" }, v.exists ? "Confirm & create PO" : "Confirm & add supplier");
+    const form = el("form", { class: "ob-form", novalidate: true },
+      el("div", { class: "ob-head" }, el("h3", { text: v.exists ? "Create a purchase order" : "Add supplier and purchase order" }),
+        el("p", { class: "muted", text: "Pre-filled from what the AI read on the invoice. Check every field: future invoices from this supplier will be paid against what you confirm here." })),
+      vendorSection, poSection,
+      el("div", { class: "ob-actions" }, status,
+        el("button", { class: "btn", type: "button", onclick: () => renderOnboardEntry(run, { admin: true, csrf }, true) }, "Cancel"), submit));
+    recalc();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = (n) => form.querySelector(`[name="${n}"]`)?.value.trim();
+      const lines = [...linesBody.querySelectorAll("tr")].map((tr) => ({
+        description: tr.querySelector('[name="description"]').value.trim(),
+        quantity: tr.querySelector('[name="quantity"]').value.trim(),
+        unit_price: tr.querySelector('[name="unit_price"]').value.trim(),
+      }));
+      if (lines.some((l) => !l.description || !(parseFloat(l.quantity) > 0) || !(parseFloat(l.unit_price) >= 0))) {
+        status.textContent = "Every line needs an item, a quantity above 0 and a price."; status.className = "form-status error"; return;
+      }
+      const body = { vendor_name: v.exists ? v.name : val("vendor_name"), gstin: v.exists ? v.gstin : (val("gstin") || null),
+        po_number: val("po_number"), po_description: val("po_description"), tax_rate_percent: val("tax_rate_percent"), lines };
+      submit.disabled = true; status.className = "form-status"; status.textContent = "Saving…";
+      try {
+        const res = await api(`/api/admin/runs/${run.id}/onboard`, { method: "POST", json: body, headers: { "X-CSRF-Token": csrf } });
+        showOnboarded(run, csrf, res);
+      } catch (err) {
+        submit.disabled = false; status.className = "form-status error"; status.textContent = err.message;
+      }
+    });
+    box.replaceChildren(form);
+    form.querySelector("input")?.focus();
+  }
+
+  function showOnboarded(run, csrf, res) {
+    const recheck = el("button", { class: "btn btn-primary", type: "button" }, "Re-check invoice");
+    recheck.addEventListener("click", async () => {
+      recheck.disabled = true; recheck.textContent = "Starting…";
+      try {
+        const { run_id } = await api(`/api/admin/runs/${run.id}/recheck`, { method: "POST", headers: { "X-CSRF-Token": csrf } });
+        navigateToRun(run_id);
+      } catch (e) { recheck.disabled = false; recheck.textContent = "Re-check invoice"; toast(e.message, "error"); }
+    });
+    $("onboard").replaceChildren(el("div", { class: "onboard-entry done" },
+      el("div", {}, el("h3", { text: "Saved" }), el("p", { class: "muted", text: res.message })), recheck));
+    toast(res.message, "success");
+    recheck.focus();
   }
 
   async function deleteRun(id, csrf) {

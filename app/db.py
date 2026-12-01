@@ -34,6 +34,9 @@ class Vendor(Base):
     aliases: Mapped[list] = mapped_column(JSON, default=list)
     gstin: Mapped[str | None] = mapped_column(String(15), index=True)
     status: Mapped[str] = mapped_column(String(16), default="approved")
+    # Set when an admin onboarded the vendor from an invoice run (None for master data loaded from CSV).
+    onboarded_from_run: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    onboarded_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
 
 class PurchaseOrder(Base):
@@ -45,6 +48,7 @@ class PurchaseOrder(Base):
     status: Mapped[str] = mapped_column(String(16), default="open")
     net_amount: Mapped[Decimal] = mapped_column(Money)
     billed_amount: Mapped[Decimal] = mapped_column(Money, default=Decimal("0"))
+    created_from_run: Mapped[str | None] = mapped_column(String(36), nullable=True)
     lines: Mapped[list["POLine"]] = relationship(back_populates="po", cascade="all, delete-orphan", lazy="selectin")
 
 
@@ -83,6 +87,8 @@ class Run(Base):
     extraction: Mapped[dict | None] = mapped_column(JSON)
     duration_ms: Mapped[int | None]
     error: Mapped[str | None] = mapped_column(Text)
+    # A re-check run points at the run whose AI reading it reused.
+    parent_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     events: Mapped[list["StageEvent"]] = relationship(
         back_populates="run", cascade="all, delete-orphan", order_by="StageEvent.seq", lazy="selectin"
     )
@@ -101,6 +107,18 @@ class StageEvent(Base):
     duration_ms: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     run: Mapped[Run] = relationship(back_populates="events")
+
+
+class AuditEvent(Base):
+    """Append-only record of human decisions that change master data (who, what, when, from which run)."""
+
+    __tablename__ = "audit_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    at: Mapped[datetime] = mapped_column(default=utcnow, index=True)
+    actor: Mapped[str] = mapped_column(String(64))
+    action: Mapped[str] = mapped_column(String(48))
+    run_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class LedgerEntry(Base):
@@ -142,4 +160,4 @@ async def get_session():
         yield session
 
 
-__all__ = ["AsyncSession", "Base", "LedgerEntry", "POLine", "PurchaseOrder", "Run", "SessionLocal", "StageEvent", "Vendor", "engine"]
+__all__ = ["AsyncSession", "AuditEvent", "Base", "LedgerEntry", "POLine", "PurchaseOrder", "Run", "SessionLocal", "StageEvent", "Vendor", "engine"]

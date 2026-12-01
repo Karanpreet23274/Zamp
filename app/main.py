@@ -18,7 +18,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy import func, or_, select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import pipeline
+from . import onboarding, pipeline
 from .config import ROOT, get_settings
 from .db import PurchaseOrder, Run, SessionLocal, StageEvent, Vendor, create_all
 from .extract import get_extractor
@@ -236,7 +236,9 @@ def _event_dict(e: StageEvent) -> dict:
 async def get_run(run_id: str):
     run = await _load_run(run_id)
     return {"run": pipeline.run_summary(run), "extraction": run.extraction, "events": [_event_dict(e) for e in run.events],
-            "stages": [{"stage": k, "title": t} for k, t in pipeline.STAGES]}
+            "stages": [{"stage": k, "title": t} for k, t in pipeline.STAGES],
+            "audit": await onboarding.audit_for_run(run_id),
+            "can_onboard": onboarding.eligibility(run)[0]}
 
 
 @app.get("/api/runs/{run_id}/stream")
@@ -288,12 +290,13 @@ async def master_data():
         pos = (await s.scalars(select(PurchaseOrder).order_by(PurchaseOrder.po_number))).all()
     names = {v.vendor_id: v.name for v in vendors}
     return {
-        "vendors": [{"vendor_id": v.vendor_id, "name": v.name, "gstin": v.gstin, "status": v.status} for v in vendors],
+        "vendors": [{"vendor_id": v.vendor_id, "name": v.name, "gstin": v.gstin, "status": v.status,
+                     "onboarded_from_run": v.onboarded_from_run} for v in vendors],
         "purchase_orders": [{
             "po_number": p.po_number, "vendor_id": p.vendor_id, "vendor_name": names.get(p.vendor_id),
             "description": p.description, "status": p.status, "net_amount": str(p.net_amount),
             "billed_amount": str(p.billed_amount), "remaining": str(p.net_amount - p.billed_amount),
-            "tax_rate_percent": str(p.tax_rate_percent),
+            "tax_rate_percent": str(p.tax_rate_percent), "created_from_run": p.created_from_run,
             "lines": [{"description": l.description, "quantity": str(l.quantity), "unit_price": str(l.unit_price)} for l in p.lines],
         } for p in pos],
     }
@@ -338,6 +341,37 @@ async def admin_reset(body: ResetBody, _admin: dict = Depends(require_admin)):
     await reset_demo(clear_runs=body.clear_runs)
     return {"ok": True, "message": "Demo data reset: PO balances restored and ledger emptied"
                                    + (", run history cleared." if body.clear_runs else ".")}
+
+
+@app.get("/api/admin/runs/{run_id}/onboarding")
+async def admin_onboarding_draft(run_id: str, _admin: dict = Depends(require_admin)):
+    """Pre-filled vendor + PO proposal from the AI's reading. Nothing is saved."""
+    run = await _load_run(run_id)
+    return await onboarding.build_draft(run)
+
+
+@app.post("/api/admin/runs/{run_id}/onboard", status_code=201)
+@limiter.limit("20/minute")
+async def admin_onboard(request: Request, run_id: str, body: onboarding.OnboardBody, _admin: dict = Depends(require_admin)):
+    run = await _load_run(run_id)
+    try:
+        result = await onboarding.onboard(run, body, actor="admin")
+    except onboarding.OnboardError as e:
+        raise HTTPException(e.status, e.message) from e
+    who = "Vendor " + result["vendor_id"] + " added and " if result["vendor_created"] else ""
+    return {**result, "message": f"{who}PO {result['po_number']} created. Re-check the invoice to apply it."}
+
+
+@app.post("/api/admin/runs/{run_id}/recheck", status_code=201)
+@limiter.limit(settings.rate_limit_runs)
+async def admin_recheck(request: Request, run_id: str, _admin: dict = Depends(require_admin)):
+    run = await _load_run(run_id)
+    if run.status == "running":
+        raise HTTPException(409, "This run is still in progress. Wait for it to finish first.")
+    if not run.extraction:
+        raise HTTPException(409, "Nothing was read from this document, so it can't be re-checked. Upload it again.")
+    new_id = await pipeline.create_recheck(run)
+    return {"run_id": new_id}
 
 
 @app.delete("/api/admin/runs/{run_id}")

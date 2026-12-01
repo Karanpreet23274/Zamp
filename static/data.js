@@ -32,7 +32,7 @@
       const bar = el("div", { class: `progress${pct >= 100 ? " full" : ""}`, role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `${pct}% billed` }, el("span"));
       bar.firstChild.style.width = `${pct}%`;
       return el("tr", {},
-        el("td", { "data-label": "PO", class: "mono", text: p.po_number }),
+        el("td", { "data-label": "PO", class: "mono" }, p.po_number, p.created_from_run ? el("div", {}, el("a", { class: "tag tag-new", href: `/runs/${p.created_from_run}`, text: "Added from invoice" })) : null),
         el("td", { "data-label": "Vendor" }, p.vendor_name || p.vendor_id, el("div", { class: "cell-sub", text: p.description })),
         el("td", { "data-label": "Lines" }, el("ul", { class: "small", "aria-label": "PO lines" },
           p.lines.map((l) => el("li", { text: `${Number(l.quantity)} × ${l.description} @ ${inr(l.unit_price)}` })))),
@@ -55,7 +55,7 @@
     }
     const rows = vendors.map((v) => el("tr", {},
       el("td", { "data-label": "ID", class: "mono", text: v.vendor_id }),
-      el("td", { "data-label": "Name", text: v.name }),
+      el("td", { "data-label": "Name" }, v.name, v.onboarded_from_run ? el("div", {}, el("a", { class: "tag tag-new", href: `/runs/${v.onboarded_from_run}`, text: "Added from invoice" })) : null),
       el("td", { "data-label": "GSTIN", class: "mono", text: v.gstin || "—" }),
       el("td", { "data-label": "Status" }, el("span", { class: `pill ${v.status === "approved" ? "pill-APPROVE" : "pill-REJECT"}`, text: v.status === "approved" ? "Approved" : "Blocked" })),
     ));
