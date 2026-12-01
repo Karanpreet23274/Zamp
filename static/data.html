@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Purchase orders · Invoice Agent</title>
+  <title>Purchase orders & vendors · Invoice Agent</title>
   <meta name="description" content="The vendor master and open purchase orders every invoice is checked against, with billed and remaining balances.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Invoice Agent: purchase orders and vendors">
@@ -19,25 +19,33 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="container">
-      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent <small>Accounts payable</small></a>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="26" height="26">Invoice Agent</a>
       <button class="btn btn-ghost btn-icon menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
+    </header>
+    <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+    <aside class="sidebar" aria-label="Site">
+      <a class="brand sidebar-brand" href="/"><img class="brand-mark" src="/static/favicon.svg" alt="" width="28" height="28"><span>Invoice Agent<small>Accounts payable</small></span></a>
       <nav id="site-nav" class="nav" aria-label="Main">
-        <a href="/">New run</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/data">Purchase orders</a>
-        <a href="/admin">Admin</a>
+        <p class="nav-group">Workflow</p>
+        <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 14l2 2 4-4"/></svg><span>Process invoice</span></a>
+        <a href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg><span>Dashboard</span></a>
+        <p class="nav-group">Reference data</p>
+        <a href="/data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM8 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2M9 12h6M9 16h4"/></svg><span>Purchase orders</span></a>
+        <p class="nav-group">Settings</p>
+        <a href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zM9.5 12l2 2 3.5-3.5"/></svg><span>Admin</span></a>
       </nav>
-    </div>
-  </header>
+      <p class="nav-status"><span class="dot" aria-hidden="true"></span><span id="nav-status">AI reader</span></p>
+    </aside>
+    <div class="app-main">
 
   <main id="main" class="container">
     <section class="page-head">
       <div>
-        <h1>Purchase orders</h1>
+        <h1>Purchase orders &amp; vendors</h1>
         <p>The procurement data every invoice is checked against. Balances drop as invoices are approved. Amounts are net of tax; tolerance is <span id="tolerance">–</span>.</p>
       </div>
     </section>
@@ -53,11 +61,13 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
-      <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
+      <footer class="site-footer">
+        <div class="container">
+          <span id="footer-by">Invoice Agent · AI reads the invoice, rules make the decision.</span>
+          <nav class="footer-links" id="footer-links" aria-label="Contact"></nav>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 </body>
 </html>

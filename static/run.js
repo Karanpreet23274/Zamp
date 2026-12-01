@@ -19,8 +19,8 @@
     loadSamples();
     IA.config().then((c) => {
       if (c.max_upload_mb) { maxMb = c.max_upload_mb; $("max-mb").textContent = String(maxMb); }
-      const b = $("extractor-badge");
-      if (c.extractor) {
+      const b = $("extractor-badge");  // optional: the sidebar already shows the AI reader
+      if (b && c.extractor) {
         const names = { claude: "Read by Claude", gemini: "Read by Gemini", mock: "Offline mock reader (demo files only)" };
         const parts = [el("span", {}, el("span", { class: "dot", "aria-hidden": "true" }), names[c.extractor] || "Read by AI")];
         if (c.tolerance) parts.push(el("span", { text: `Tolerance ${c.tolerance.replace(", whichever is lower", "")}` }));
@@ -116,7 +116,7 @@
     history.pushState({}, "", `/runs/${id}`);
     openRun(id).then(() => {
       // Single-column layout: bring the live panel into view so the stages are visible as they run.
-      if (window.matchMedia("(max-width: 960px)").matches) {
+      if (window.matchMedia("(max-width: 1180px)").matches) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.getElementById("live-title").closest(".card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       }

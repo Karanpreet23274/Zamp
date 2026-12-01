@@ -101,22 +101,40 @@ const IA = (() => {
   }
 
   // ---- mobile menu
+  // Sidebar navigation. Desktop: always visible. Below 1024px: a drawer opened by the menu button.
   function initNav() {
     const btn = document.querySelector(".menu-btn");
     const nav = document.getElementById("site-nav");
+    const backdrop = document.getElementById("nav-backdrop");
+    const setOpen = (open, returnFocus) => {
+      document.body.classList.toggle("nav-open", open);
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (open) nav.querySelector("a")?.focus();
+      else if (returnFocus) btn.focus();
+    };
     if (btn && nav) {
-      btn.addEventListener("click", () => {
-        const open = nav.classList.toggle("open");
-        btn.setAttribute("aria-expanded", String(open));
-      });
+      btn.addEventListener("click", () => setOpen(!nav.classList.contains("open"), true));
+      backdrop?.addEventListener("click", () => setOpen(false, true));
+      nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false, false); });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && nav.classList.contains("open")) { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+        if (e.key === "Escape" && nav.classList.contains("open")) setOpen(false, true);
       });
+      window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) setOpen(false, false); });
     }
     const path = location.pathname.startsWith("/runs/") ? "/" : location.pathname;
     document.querySelectorAll("#site-nav a").forEach((a) => {
       if (a.getAttribute("href") === path) a.setAttribute("aria-current", "page");
     });
+    // Status line at the foot of the sidebar: which AI reads invoices.
+    const status = document.getElementById("nav-status");
+    if (status) {
+      config().then((c) => {
+        const names = { claude: "Claude", gemini: "Gemini", mock: "Offline demo reader" };
+        if (c.extractor) status.textContent = `AI reader: ${names[c.extractor] || c.extractor}`;
+      });
+    }
   }
 
   let configPromise = null;
